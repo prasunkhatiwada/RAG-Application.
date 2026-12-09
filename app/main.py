@@ -3,6 +3,9 @@ from pydantic import BaseModel
 from app.routes.document_routes import router as document_router
 from app.services.gemini_services  import generate_response
 from app.services.redis_service import check_redis_connection
+from app.routes.rag_routes import router as rag_router
+from app.services.vector_service import initialize_collection
+from app.routes.chat_routes import router as chat_router
 
 
 # fastapi app
@@ -12,8 +15,12 @@ app = FastAPI(
     version="1.0.0"
 )
 
+initialize_collection()
+
 app.include_router(document_router)#connecting doc api tp main
 
+app.include_router(rag_router)
+app.include_router(chat_router)
 
 #Request schema
 class PromptRequest(BaseModel):

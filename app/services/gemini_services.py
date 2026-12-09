@@ -1,7 +1,7 @@
 from google import genai
 from app.config import settings
 
-clients = genai.Client(
+client = genai.Client(
     api_key=settings.GEMINI_API_KEY
 )
 
