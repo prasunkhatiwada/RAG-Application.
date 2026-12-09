@@ -1,1 +1,13 @@
 .env
+# Uploaded documents
+uploads/
+
+# SQLite databases
+*.db
+
+# Environment secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
