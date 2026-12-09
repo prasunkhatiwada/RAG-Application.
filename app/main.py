@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from app.routes.document_routes import router as document_router
 from app.services.gemini_services  import generate_response
+from app.services.redis_service import check_redis_connection
+
 
 # fastapi app
 app = FastAPI(
@@ -29,6 +31,14 @@ def home():
 def health_check():
     return{
         "status":"healthy"
+    }
+
+@app.get("/health/redis")
+def redis_health():
+    status = check_redis_connection()
+
+    return {
+        "redis_connected": status
     }
 
 #gemini test endpoint

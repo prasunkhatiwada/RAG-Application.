@@ -9,15 +9,19 @@ from app.services.chunking_service import chunk_document
 from app.services.embedding_services import generate_embeddings
 from app.services.vector_service import store_vectors
 
+from app.database import SessionLocal, Base, engine
+from app.models import DocumentMetadata
+
+
+# Create SQL table automatically
+Base.metadata.create_all(bind=engine)
 
 router = APIRouter(
     prefix="/documents",
     tags=["Document Ingestion"]
 )
 
-
 UPLOAD_DIR = "uploads"
-
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
@@ -48,8 +52,9 @@ async def upload_document(
         document_id + extension
     )
 
-    try:
+    db = None
 
+    try:
         content = await file.read()
 
         if not content:
@@ -85,6 +90,20 @@ async def upload_document(
             document_id
         )
 
+        # Save document metadata in SQLite
+        db = SessionLocal()
+
+        metadata = DocumentMetadata(
+            document_id=document_id,
+            filename=file.filename,
+            file_type=extension.replace(".", ""),
+            strategy=strategy,
+            total_chunks=len(chunks)
+        )
+
+        db.add(metadata)
+        db.commit()
+
         return {
             "message": "Document uploaded successfully",
             "document_id": document_id,
@@ -94,13 +113,21 @@ async def upload_document(
         }
 
     except HTTPException:
+        if db:
+            db.rollback()
         raise
 
     except Exception as e:
+        if db:
+            db.rollback()
+
         raise HTTPException(
             status_code=500,
             detail=str(e)
         )
 
     finally:
+        if db:
+            db.close()
+
         await file.close()

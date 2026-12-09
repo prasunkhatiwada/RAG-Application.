@@ -1,3 +1,4 @@
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,7 +12,7 @@ class Settings(BaseSettings):
 
     DATABASE_URL: str
 
-    REDIS_URL: str = "redis://localhost:6379/0"
+    REDIS_URL: str
 
     QDRANT_URL: str = "http://localhost:6333"
 
@@ -25,5 +26,6 @@ class Settings(BaseSettings):
         env_file=".env",
         extra="ignore"
     )
-#settings named object created
+
+
 settings = Settings()
